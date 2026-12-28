@@ -30,7 +30,6 @@ class Workshop extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'date' => 'date',
         'seats' => 'integer',
     ];
 }
