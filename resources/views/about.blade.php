@@ -232,7 +232,7 @@
         <div class="card about-card shadow-sm text-center">
 
             <div class="about-icon">
-               <i class="fa-solid fa-sparkles"></i>
+              ✨
             </div>
 
             <h5 class="fw-bold">Easy Experience</h5>
