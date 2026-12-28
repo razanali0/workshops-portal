@@ -1,7 +1,7 @@
 @props(['workshop'])
 
 <div class="col-md-4 mb-4">
-    <div class="card h-100 shadow-sm border-0">
+  <div class="card portal-card h-100 shadow-sm border-0">
         <div class="card-body d-flex flex-column">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="badge bg-info text-dark">{{ $workshop->category }}</span>
