@@ -377,7 +377,17 @@
         </div>
 
     </section>
+      <section class="mb-4">
+        <h2 class="fw-bold text-center mb-4">Featured Workshops</h2>
 
+        <div class="row">
+            @forelse ($featuredWorkshops as $workshop)
+                <x-workshop-card :workshop="$workshop" />
+            @empty
+                <p class="text-center text-muted">No workshops yet.</p>
+            @endforelse
+        </div>
+    </section>
 </div>
 
 @endsection
