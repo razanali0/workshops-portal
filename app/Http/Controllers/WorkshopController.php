@@ -32,6 +32,39 @@ class WorkshopController extends Controller
 
         return view('workshops.index', compact('workshops', 'stats', 'categories', 'selectedCategory'));
     }
+ 
+     
+    public function create(): View
+    {
+        return view('workshops.create', [
+            'categories' => Workshop::CATEGORIES,
+            'locations' => Workshop::locations(),
+        ]);
+    }
+   
+    public function store(Request $request): RedirectResponse
+    {
+        // Labs allow up to 25 seats, halls up to 50
+        $maxSeats = Workshop::maxSeatsFor($request->input('location'));
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'min:5', 'max:255'],
+            'category' => ['required', Rule::in(Workshop::CATEGORIES)],
+            'trainer' => ['required', 'string', 'max:255'],
+            'date' => ['required', 'date', 'after_or_equal:today'],
+            'location' => ['required', Rule::in(array_keys(Workshop::locations()))],
+            'seats' => ['required', 'integer', 'min:0', "max:{$maxSeats}"],
+            'description' => ['required', 'string', 'min:20'],
+        ], [
+            'seats.max' => 'The selected location allows a maximum of :max seats.',
+        ]);
+
+        $workshop = Workshop::create($validated);
+
+        return redirect()
+            ->route('workshops.show', $workshop)
+            ->with('success', 'Workshop "'.$workshop->title.'" was created successfully.');
+    }
 
     public function show(Workshop $workshop)
     {
