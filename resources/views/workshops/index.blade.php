@@ -11,6 +11,9 @@
         <p class="text-muted">
             Browse our upcoming training workshops and pick the one that fits your goals.
         </p>
+        <a href="{{ route('workshops.create') }}" class="btn btn-success">
+            + Add Workshop
+        </a>
     </div>
 
     {{-- Stats bar: numbers calculated in WorkshopController@index --}}
