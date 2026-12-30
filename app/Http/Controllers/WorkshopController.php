@@ -75,4 +75,42 @@ class WorkshopController extends Controller
     {
         return view('about');
     }
+    
+public function edit($id)
+{
+    $workshop = Workshop::findOrFail($id);
+
+    return view('workshops.edit', compact('workshop'));
+}
+
+public function update(Request $request, $id)
+{
+    $workshop = Workshop::findOrFail($id);
+
+    $validated = $request->validate([
+        'title' => 'required|string|max:255',
+        'description' => 'required|string',
+        'date' => 'required|date',
+        'location' => 'required|string|max:255',
+        'capacity' => 'required|integer|min:1',
+    ]);
+
+    $workshop->update($validated);
+
+    return redirect()
+        ->route('workshops.index')
+        ->with('success', 'Workshop updated successfully!');
+}
+
+public function destroy($id)
+{
+    $workshop = Workshop::findOrFail($id);
+
+    $workshop->delete();
+
+    return redirect()
+        ->route('workshops.index')
+        ->with('success', 'Workshop deleted successfully!');
+}
+
 }
