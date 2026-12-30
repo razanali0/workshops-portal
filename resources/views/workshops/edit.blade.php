@@ -1,115 +1,194 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Edit Workshop</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-            padding: 40px;
-        }
+@extends('layouts.app')
 
-        .container {
-            max-width: 600px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-        }
+@section('title', 'Edit Workshop - SkillHub Portal')
 
-        h2 {
-            text-align: center;
-            color: #333;
-        }
+@section('content')
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
 
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-        }
+            <a href="{{ route('workshops.index') }}" class="btn btn-outline-secondary btn-sm mb-4">
+                &larr; Back to All Workshops
+            </a>
 
-        input, textarea {
-            width: 100%;
-            padding: 10px;
-            margin-top: 7px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-sizing: border-box;
-        }
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5">
 
-        button {
-            margin-top: 20px;
-            padding: 12px 20px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
+                    <h1 class="fw-bold mb-1">Edit Workshop</h1>
+                    <p class="text-muted mb-4">
+                        Update the workshop details below.
+                    </p>
 
-        .error {
-            color: red;
-            font-size: 13px;
-        }
-    </style>
-</head>
-<body>
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <strong>Please fix the {{ $errors->count() }} error(s) below and try again.</strong>
+                        </div>
+                    @endif
 
-<div class="container">
+                    <form action="{{ route('workshops.update', $workshop->id) }}" method="POST">
+                        @csrf
+                        @method('PUT')
 
-    <h2>Edit Workshop</h2>
+                        {{-- Title --}}
+                        <div class="mb-3">
+                            <label for="title" class="form-label fw-semibold">Title *</label>
+                            <input type="text" id="title" name="title"
+                                   class="form-control @error('title') is-invalid @enderror"
+                                   value="{{ old('title', $workshop->title) }}">
+                            @error('title')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-    <form action="{{ route('workshops.update', $workshop->id) }}"
-          method="POST">
+                        <div class="row">
 
-        @csrf
-        @method('PUT')
+                            {{-- Category --}}
+                            <div class="col-md-6 mb-3">
+                                <label for="category" class="form-label fw-semibold">Category *</label>
+                                <select id="category" name="category"
+                                        class="form-select @error('category') is-invalid @enderror">
+                                    <option value="">-- Choose a category --</option>
+                                    @foreach ($categories as $category)
+                                        <option value="{{ $category }}"
+                                            @selected(old('category', $workshop->category) === $category)>
+                                            {{ $category }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('category')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-        <label>Workshop Title</label>
-        <input type="text" name="title"
-               value="{{ old('title', $workshop->title) }}">
+                            {{-- Trainer --}}
+                            <div class="col-md-6 mb-3">
+                                <label for="trainer" class="form-label fw-semibold">Trainer *</label>
+                                <input type="text" id="trainer" name="trainer"
+                                       class="form-control @error('trainer') is-invalid @enderror"
+                                       value="{{ old('trainer', $workshop->trainer) }}">
+                                @error('trainer')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-        @error('title')
-            <div class="error">{{ $message }}</div>
-        @enderror
+                        </div>
 
-        <label>Description</label>
-        <textarea name="description" rows="4">{{ old('description', $workshop->description) }}</textarea>
+                        <div class="row">
 
-        @error('description')
-            <div class="error">{{ $message }}</div>
-        @enderror
+                            {{-- Date --}}
+                            <div class="col-md-6 mb-3">
+                                <label for="date" class="form-label fw-semibold">Date *</label>
+                                <input type="date" id="date" name="date"
+                                       class="form-control @error('date') is-invalid @enderror"
+                                       value="{{ old('date', $workshop->date->format('Y-m-d')) }}">
+                                @error('date')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-        <label>Date</label>
-        <input type="date" name="date"
-               value="{{ old('date', $workshop->date) }}">
+                            {{-- Location --}}
+                            <div class="col-md-6 mb-3">
+                                <label for="location" class="form-label fw-semibold">Location *</label>
+                                <select id="location" name="location"
+                                        class="form-select @error('location') is-invalid @enderror">
 
-        @error('date')
-            <div class="error">{{ $message }}</div>
-        @enderror
+                                    <option value="">-- Choose a location --</option>
 
-        <label>Location</label>
-        <input type="text" name="location"
-               value="{{ old('location', $workshop->location) }}">
+                                    <optgroup label="Computer Labs">
+                                        @foreach ($locations as $location => $maxSeats)
+                                            @if ($maxSeats === \App\Models\Workshop::LAB_CAPACITY)
+                                                <option value="{{ $location }}"
+                                                        data-max="{{ $maxSeats }}"
+                                                        @selected(old('location', $workshop->location) === $location)>
+                                                    {{ $location }}
+                                                </option>
+                                            @endif
+                                        @endforeach
+                                    </optgroup>
 
-        @error('location')
-            <div class="error">{{ $message }}</div>
-        @enderror
+                                    <optgroup label="Lecture Halls">
+                                        @foreach ($locations as $location => $maxSeats)
+                                            @if ($maxSeats === \App\Models\Workshop::HALL_CAPACITY)
+                                                <option value="{{ $location }}"
+                                                        data-max="{{ $maxSeats }}"
+                                                        @selected(old('location', $workshop->location) === $location)>
+                                                    {{ $location }}
+                                                </option>
+                                            @endif
+                                        @endforeach
+                                    </optgroup>
 
-        <label>Capacity</label>
-        <input type="number" name="capacity"
-               value="{{ old('capacity', $workshop->capacity) }}">
+                                </select>
+                                @error('location')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-        @error('capacity')
-            <div class="error">{{ $message }}</div>
-        @enderror
+                        </div>
 
-        <button type="submit">Update Workshop</button>
+                        {{-- Seats --}}
+                        <div class="mb-3">
+                            <label for="seats" class="form-label fw-semibold">Available Seats *</label>
 
-    </form>
+                            <input type="number" id="seats" name="seats" min="0"
+                                   max="{{ \App\Models\Workshop::HALL_CAPACITY }}"
+                                   class="form-control @error('seats') is-invalid @enderror"
+                                   value="{{ old('seats', $workshop->seats) }}">
 
-</div>
+                            @error('seats')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
 
-</body>
-</html>
+                            <div id="seats-help" class="form-text">
+                                Select a location to see its seat limit.
+                            </div>
+                        </div>
+
+                        {{-- Description --}}
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-semibold">Description *</label>
+
+                            <textarea id="description" name="description" rows="4"
+                                      class="form-control @error('description') is-invalid @enderror">{{ old('description', $workshop->description) }}</textarea>
+
+                            @error('description')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        {{-- Buttons --}}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary px-4">
+                                Update Workshop
+                            </button>
+
+                            <a href="{{ route('workshops.index') }}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Update seats limit based on location --}}
+    <script>
+        const locationSelect = document.getElementById('location');
+
+        locationSelect.addEventListener('change', function () {
+            const max = this.selectedOptions[0]?.dataset.max;
+            const seats = document.getElementById('seats');
+            const help = document.getElementById('seats-help');
+
+            if (max) {
+                seats.max = max;
+                help.textContent = 'This location allows up to ' + max + ' seats.';
+            }
+        });
+
+        locationSelect.dispatchEvent(new Event('change'));
+    </script>
+@endsection
