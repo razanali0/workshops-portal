@@ -5,6 +5,13 @@
 @section('title', 'All Workshops - SkillHub Portal')
 
 @section('content')
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show">
+        {{ session('success') }}
+        <button type="button" class="btn-close"
+                data-bs-dismiss="alert"></button>
+    </div>
+@endif
     {{-- Page header --}}
     <div class="text-center mb-4">
         <h1 class="fw-bold">All Workshops</h1>
