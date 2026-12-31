@@ -90,11 +90,8 @@ class WorkshopController extends Controller
         return view('about');
     }
 
-    // Display the edit form
-    public function edit($id)
+   public function edit(Workshop $workshop): View
     {
-        $workshop = Workshop::findOrFail($id);
-
         return view('workshops.edit', [
             'workshop' => $workshop,
             'categories' => Workshop::CATEGORIES,
@@ -102,11 +99,8 @@ class WorkshopController extends Controller
         ]);
     }
 
-    // Update an existing workshop
-    public function update(Request $request, $id): RedirectResponse
+   public function update(Request $request, Workshop $workshop): RedirectResponse
     {
-        $workshop = Workshop::findOrFail($id);
-
         $maxSeats = Workshop::maxSeatsFor(
             $request->input('location')
         );
@@ -130,11 +124,8 @@ class WorkshopController extends Controller
             ->with('success', 'Workshop updated successfully!');
     }
 
-    // Delete a workshop
-    public function destroy($id): RedirectResponse
+public function destroy(Workshop $workshop): RedirectResponse
     {
-        $workshop = Workshop::findOrFail($id);
-
         $workshop->delete();
 
         return redirect()
