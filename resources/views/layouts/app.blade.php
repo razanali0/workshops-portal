@@ -32,6 +32,14 @@
     </nav>
 
     <main class="container my-5 flex-grow-1">
+        {{-- Flash message shown once after a successful create / update / delete --}}
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
         @yield('content')
     </main>
 
