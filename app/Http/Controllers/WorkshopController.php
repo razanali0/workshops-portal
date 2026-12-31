@@ -17,14 +17,11 @@ class WorkshopController extends Controller
 
         return view('home', compact('featuredWorkshops'));
     }
-
-    public function index(Request $request)
+    
+ public function index(Request $request)
     {
         $selectedCategory = $request->query('category');
-
-        $categories = Workshop::distinct()
-            ->orderBy('category')
-            ->pluck('category');
+        $categories = Workshop::distinct()->orderBy('category')->pluck('category');
 
         $stats = [
             'total' => Workshop::count(),
@@ -33,19 +30,24 @@ class WorkshopController extends Controller
             'categories' => $categories->count(),
         ];
 
-        $workshops = Workshop::when(
-            $selectedCategory,
-            fn ($query, $category) => $query->where('category', $category)
-        )->orderBy('date')->get();
+        $search = trim((string) $request->query('search', ''));
 
-        return view('workshops.index', compact(
-            'workshops',
-            'stats',
-            'categories',
-            'selectedCategory'
-        ));
+        $workshops = Workshop::query()
+            ->when($selectedCategory, fn ($query, $category) => $query->where('category', $category))
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('title', 'like', "%{$search}%")
+                        ->orWhere('trainer', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->orderByRaw('seats = 0')
+            ->orderBy('date')
+            ->paginate(9)
+            ->withQueryString();
+
+        return view('workshops.index', compact('workshops', 'stats', 'categories', 'selectedCategory', 'search'));
     }
-
     public function create(): View
     {
         return view('workshops.create', [
