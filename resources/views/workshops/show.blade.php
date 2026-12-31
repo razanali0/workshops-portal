@@ -75,10 +75,10 @@
 
                     @if($workshop['seats'] > 0)
                         <button type="button" class="btn btn-primary w-100 py-2 fw-bold" disabled>
-                            Registration Opens in Phase 2
+                            Online Registration Coming Soon
                         </button>
                         <p class="text-muted small text-center mt-2 mb-0">
-                            Static preview mode (Phase 1). Interactive booking will be enabled in Phase 2.
+                            Seat booking will be available in a future update.
                         </p>
                     @else
                         <button type="button" class="btn btn-secondary w-100 py-2 fw-bold" disabled>
