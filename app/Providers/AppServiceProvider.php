@@ -1,5 +1,3 @@
-واغلبك كمان تعديل بسيط هون app/Providers/AppServiceProvider.php
-
 <?php
 
 namespace App\Providers;
